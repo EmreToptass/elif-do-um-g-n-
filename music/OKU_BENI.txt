@@ -1,0 +1,8 @@
+Bu klasöre arka plan müziğinizi (.mp3) ekleyebilirsiniz.
+
+Kullanım:
+1. Şarkı dosyanızı bu klasöre koyun (örnek: sarki.mp3).
+2. Bir üst klasördeki `config.js` dosyasını açın.
+3. `music.tracks` listesindeki `src` değerini `"music/sarki.mp3"` olarak güncelleyin.
+
+Not: MP3 eklemeden de müzik çalar çalışır; yerleşik yumuşak müzik kutusu melodisi (Web Audio API) devreye girer.

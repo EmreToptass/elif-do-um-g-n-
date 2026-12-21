@@ -1,0 +1,13 @@
+Bu klasöre kendi fotoğraflarınızı ekleyebilirsiniz.
+
+Kullanım:
+1. Zaman çizelgesi & eşleştirme fotoğraflarınızı bu klasöre koyun (örnek: foto1.jpg, foto2.jpg ...).
+2. Tokat oyunu (Sinir Atma Köşesi) için kendi fotoğrafınızı `images/ben.jpg` adıyla buraya koyun.
+3. Bir üst klasördeki `config.js` dosyasını açın.
+4. `timeline.items`, `games.memory.cards` ve `slapGame.photo` alanlarındaki yolları kendi dosya adlarınızla değiştirin.
+
+Örnek:
+photo: "images/ben.jpg"
+image: "images/foto1.jpg"
+
+İpucu: Kare (1:1) bir portre fotoğrafı yuvarlak alanda en güzel şekilde görünür.

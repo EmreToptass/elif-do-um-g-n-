@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191124"/>
+      <stop offset="50%" stop-color="#3c1d34"/>
+      <stop offset="100%" stop-color="#612d3a"/>
+    </linearGradient>
+    <radialGradient id="lamp3" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#ffd99e" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffd99e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg3)"/>
+  <rect width="800" height="600" fill="url(#lamp3)"/>
+  <!-- Cozy bokeh lights -->
+  <circle cx="140" cy="130" r="38" fill="#ffc98a" opacity="0.22"/>
+  <circle cx="250" cy="95" r="24" fill="#ff9eb5" opacity="0.2"/>
+  <circle cx="660" cy="120" r="44" fill="#ffc98a" opacity="0.2"/>
+  <circle cx="570" cy="180" r="26" fill="#ff9eb5" opacity="0.18"/>
+  <!-- Table surface -->
+  <ellipse cx="400" cy="445" rx="340" ry="85" fill="#231220"/>
+  <ellipse cx="400" cy="435" rx="330" ry="75" fill="#321828"/>
+  <!-- Left Coffee Cup -->
+  <g transform="translate(275,345)">
+    <ellipse cx="48" cy="74" rx="58" ry="15" fill="#ebd6c3" opacity="0.9"/>
+    <path d="M12 20 L84 20 L74 68 Q48 78 22 68 Z" fill="#f7ebe0"/>
+    <path d="M82 28 Q106 32 100 50 Q94 64 76 58" fill="none" stroke="#f7ebe0" stroke-width="8"/>
+    <ellipse cx="48" cy="20" rx="36" ry="10" fill="#7a4630"/>
+    <path d="M40 20 Q48 12 56 20 Q48 27 40 20 Z" fill="#f7ebe0" opacity="0.8"/>
+    <path d="M35 -5 Q28 -25 38 -42" fill="none" stroke="#ffe7cc" stroke-width="3" opacity="0.4" stroke-linecap="round"/>
+    <path d="M55 -8 Q62 -28 52 -48" fill="none" stroke="#ffe7cc" stroke-width="3" opacity="0.35" stroke-linecap="round"/>
+  </g>
+  <!-- Right Coffee Cup -->
+  <g transform="translate(435,355)">
+    <ellipse cx="48" cy="72" rx="56" ry="14" fill="#e5cbb8" opacity="0.9"/>
+    <path d="M12 20 L84 20 L74 66 Q48 76 22 66 Z" fill="#f4dfd2"/>
+    <path d="M12 28 Q-12 32 -6 50 Q0 64 18 58" fill="none" stroke="#f4dfd2" stroke-width="8"/>
+    <ellipse cx="48" cy="20" rx="36" ry="10" fill="#6b3c2c"/>
+    <path d="M40 20 Q48 12 56 20 Q48 27 40 20 Z" fill="#f4dfd2" opacity="0.8"/>
+    <path d="M42 -6 Q35 -26 45 -44" fill="none" stroke="#ffe7cc" stroke-width="3" opacity="0.38" stroke-linecap="round"/>
+  </g>
+  <!-- Floating little heart between cups -->
+  <path d="M400 268 C392 252 368 255 372 277 C375 292 400 307 400 307 C400 307 425 292 428 277 C432 255 408 252 400 268 Z" fill="#f58fa8" opacity="0.88"/>
+  <text x="400" y="562" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#f7e6cf" opacity="0.85" letter-spacing="1.5">Sıcak Kahve · Fotoğraf 3</text>
+</svg>

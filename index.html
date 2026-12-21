@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b1a" />
+  <title>İyi ki Doğdun ✨</title>
+
+  <!-- Zarif Google Yazı Tipleri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="edit.css" />
+</head>
+<body class="locked">
+  <!-- Arka Plan: Yıldızlar + Süzülen Kalp Parçacıkları + Konfeti Canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="snow-canvas" aria-hidden="true" hidden></canvas>
+  <canvas id="burst-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ortam Işıkları (Gece Mavisi & Sıcak Bordo Bokeh) -->
+  <div class="ambient-glows" aria-hidden="true">
+    <span class="glow glow-1"></span>
+    <span class="glow glow-2"></span>
+    <span class="glow glow-3"></span>
+  </div>
+
+  <!-- =====================================================
+       1. GİRİŞ KİLİDİ (ŞİFRE EKRANI)
+       ===================================================== -->
+  <section id="lock-screen" class="lock-screen" aria-label="Giriş Kilidi">
+    <div class="lock-card glass-card">
+      <div class="lock-emblem" aria-hidden="true">
+        <span class="emblem-ring"></span>
+        <svg viewBox="0 0 24 24" class="emblem-heart">
+          <path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.7 2.5 5 6.4 5c2.2 0 3.7 1.2 4.6 2.6.3.4.7.4 1 0C12.9 6.2 14.4 5 16.6 5c3.9 0 5.7 3.7 3.9 7.1C19.2 16.4 12 21 12 21z" />
+        </svg>
+      </div>
+
+      <p class="eyebrow" id="lock-eyebrow">Sadece Senin İçin</p>
+      <h1 class="lock-title" id="lock-title">Özel Bir Sürpriz</h1>
+      <p class="lock-subtitle" id="lock-subtitle">Kapıyı aralamak için o güzel tarihi yaz.</p>
+
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <div class="pin-input-wrap">
+          <input
+            type="text"
+            id="lock-input"
+            class="pin-input"
+            inputmode="numeric"
+            placeholder="Şifreyi gir..."
+            aria-label="Şifre"
+            maxlength="12"
+            autocomplete="off"
+          />
+        </div>
+        <!-- Şifre kutusunun hemen altında zarif ipucu -->
+        <p class="lock-hint" id="lock-hint">Dünyanın güzelleştiği tarih</p>
+
+        <button type="submit" class="btn btn-primary lock-btn" id="lock-submit">
+          <span>Kilidi Aç</span>
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <p class="lock-feedback" id="lock-feedback" role="alert" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       MİNİ MÜZİK ÇALAR (Kilit Açılınca Aktif Olur)
+       ===================================================== -->
+  <aside id="music-player" class="music-player glass-pill" aria-label="Müzik Çalar" hidden>
+    <button type="button" id="music-toggle" class="music-toggle" aria-label="Müziği oynat veya duraklat">
+      <svg id="music-icon-play" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" />
+      </svg>
+      <svg id="music-icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden>
+        <path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor" />
+      </svg>
+    </button>
+
+    <div class="music-meta">
+      <span class="music-title" id="music-title">Senin Şarkımız</span>
+      <span class="music-artist" id="music-artist">Müzik Kutusu</span>
+    </div>
+
+    <div class="music-eq" id="music-eq" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <button type="button" id="music-next" class="music-mini-btn" aria-label="Sonraki parça" title="Sonraki parça">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 18l8.5-6L6 6v12zm9.5-12v12H18V6h-2.5z" fill="currentColor" />
+      </svg>
+    </button>
+    <audio id="bg-audio" preload="none"></audio>
+  </aside>
+
+  <!-- =====================================================
+       ANA UYGULAMA İÇERİĞİ
+       ===================================================== -->
+  <main id="app" class="app" hidden>
+    <!-- Hero / Karşılama -->
+    <header id="hero" class="hero section">
+      <div class="hero-content reveal">
+        <p class="eyebrow" id="hero-eyebrow">23 Aralık · Senin Günün</p>
+        <h1 class="hero-title" id="hero-title">İyi ki Doğdun, Elif</h1>
+        <p class="hero-subtitle" id="hero-subtitle"></p>
+
+        <div class="hero-actions">
+          <a href="#timeline" class="btn btn-primary" id="hero-cta">
+            <span>Anılara Başla</span>
+            <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+              <path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a href="#cake" class="btn btn-ghost">Mumları Üfle ✨</a>
+        </div>
+
+        <div class="hero-badge glass-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="hero-date-badge">23 Aralık</span>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span></span>
+      </div>
+    </header>
+
+    <!-- 2. ANI ZAMAN ÇİZELGESİ & FOTOĞRAF GALERİSİ -->
+    <section id="timeline" class="section container">
+      <div class="section-header reveal">
+        <p class="eyebrow" id="timeline-eyebrow">Zaman Çizelgesi</p>
+        <h2 class="section-title" id="timeline-title">Birlikte Güzel Anılarımız</h2>
+        <p class="section-subtitle" id="timeline-subtitle"></p>
+      </div>
+
+      <div class="timeline-wrapper">
+        <div class="timeline-line" aria-hidden="true"></div>
+        <div id="timeline-list" class="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. MİNİ OYUN MERKEZİ -->
+    <section id="games" class="section container">
+      <div class="section-header reveal">
+        <p class="eyebrow" id="games-eyebrow">Mini Oyun Merkezi</p>
+        <h2 class="section-title" id="games-title">Biraz Eğlenelim mi?</h2>
+        <p class="section-subtitle" id="games-subtitle"></p>
+      </div>
+
+      <div class="game-shell glass-card reveal">
+        <div class="game-tabs game-tabs-six" role="tablist" aria-label="Mini oyunlar">
+          <button type="button" class="game-tab active" role="tab" aria-selected="true" data-tab="memory" id="tab-memory">
+            Eşleştirme
+          </button>
+          <button type="button" class="game-tab" role="tab" aria-selected="false" data-tab="wheel" id="tab-wheel">
+            Şans Çarkı
+          </button>
+          <button type="button" class="game-tab" role="tab" aria-selected="false" data-tab="catch" id="tab-catch">
+            Kalp Yakala
+          </button>
+          <button type="button" class="game-tab" role="tab" aria-selected="false" data-tab="scratch" id="tab-scratch">
+            Kazı Kazan
+          </button>
+          <button type="button" class="game-tab" role="tab" aria-selected="false" data-tab="whoMore" id="tab-whoMore">
+            Hangisi?
+          </button>
+          <button type="button" class="game-tab" role="tab" aria-selected="false" data-tab="puzzle" id="tab-puzzle">
+            Yapboz
+          </button>
+        </div>
+
+        <!-- 1. Memory Match Paneli -->
+        <div class="game-panel active" id="panel-memory" role="tabpanel" aria-labelledby="tab-memory"></div>
+
+        <!-- 2. Şans Çarkı Paneli -->
+        <div class="game-panel" id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel"></div>
+
+        <!-- 3. Kalp / Hediye Yakalama Paneli -->
+        <div class="game-panel" id="panel-catch" role="tabpanel" aria-labelledby="tab-catch"></div>
+
+        <!-- 4. Dijital Kazı Kazan Kartları Paneli -->
+        <div class="game-panel" id="panel-scratch" role="tabpanel" aria-labelledby="tab-scratch"></div>
+
+        <!-- 5. Hangisi Daha Çok? Paneli -->
+        <div class="game-panel" id="panel-whoMore" role="tabpanel" aria-labelledby="tab-whoMore"></div>
+
+        <!-- 6. Mini Fotoğraf Yapbozu (3x3) Paneli -->
+        <div class="game-panel" id="panel-puzzle" role="tabpanel" aria-labelledby="tab-puzzle"></div>
+      </div>
+    </section>
+
+    <!-- 4. GELİŞMİŞ BENİ TOKATLA / SİNİR ATMA KÖŞESİ -->
+    <section id="slap" class="section container slap-section">
+      <div class="section-header reveal">
+        <p class="eyebrow" id="slap-eyebrow">Sinir Atma Köşesi</p>
+        <h2 class="section-title" id="slap-title">Beni Tokatla!</h2>
+        <p class="section-subtitle" id="slap-subtitle"></p>
+      </div>
+
+      <div class="slap-stage glass-card reveal" id="slap-stage">
+        <!-- Üst Ekonomi Barı: Stres Lirası, TL/sn, Dükkan & Ses -->
+        <div class="slap-economy-bar">
+          <div class="slap-wallet glass-pill" aria-live="polite">
+            <span class="wallet-icon" aria-hidden="true">💰</span>
+            <div class="wallet-meta">
+              <strong id="slap-money">0 ₺</strong>
+              <span class="wallet-rate" id="slap-dps">0 ₺/sn</span>
+            </div>
+          </div>
+
+          <div class="slap-econ-actions">
+            <button type="button" class="slap-shop-btn" id="slap-shop-toggle" aria-expanded="false" aria-controls="slap-shop-modal">
+              <span aria-hidden="true">🛒</span>
+              <span>Dükkan</span>
+              <span class="shop-badge-dot" id="slap-shop-dot" hidden></span>
+            </button>
+            <button type="button" class="slap-sound-btn glass-pill" id="slap-sound-toggle" aria-pressed="true" aria-label="Ses aç veya kapat">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <div class="slap-hud">
+          <div class="slap-stat glass-pill">
+            <span class="slap-stat-label" id="slap-counter-label">Toplam Tokat</span>
+            <strong class="slap-stat-value" id="slap-count">0</strong>
+          </div>
+
+          <div class="slap-combo-badge" id="slap-combo" aria-live="polite" hidden>3x Kombo!</div>
+
+          <div class="slap-stat glass-pill slap-weapon-stat" id="slap-active-weapon-pill">
+            <span id="slap-active-weapon-emoji" aria-hidden="true">👋</span>
+            <strong id="slap-active-weapon-name">El</strong>
+          </div>
+        </div>
+
+        <!-- ULTİ (Süper Güç) & Öfke (Fever) Barları -->
+        <div class="slap-bars-grid">
+          <div class="anger-meter-wrap ulti-meter-wrap">
+            <div class="anger-meter-head">
+              <span id="ulti-label">⚡ ULTİ BAR</span>
+              <strong id="ulti-percent">%0</strong>
+            </div>
+            <div class="anger-bar ulti-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ulti-progressbar">
+              <div class="ulti-fill" id="ulti-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="anger-meter-wrap fever-meter-wrap">
+            <div class="anger-meter-head">
+              <span id="fever-label">🔥 Öfke Modu</span>
+              <strong id="fever-percent">%0</strong>
+            </div>
+            <div class="anger-bar fever-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fever-progressbar">
+              <div class="fever-fill" id="fever-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- %100 Dolunca Aktifleşen ULTİ Butonu -->
+        <div class="slap-ulti-action" id="slap-ulti-action" hidden>
+          <button type="button" class="slap-ulti-btn" id="slap-ulti-btn">
+            ⚡ ULTİ HAZIR! (TIKLA)
+          </button>
+        </div>
+
+        <!-- Yuvarlak Fotoğraf & Optimize Canvas Parçacık Alanı -->
+        <div class="slap-arena" id="slap-arena">
+          <canvas id="slap-fx-canvas" class="slap-fx-canvas" aria-hidden="true"></canvas>
+          <div class="slap-bubbles" id="slap-bubbles" aria-live="polite"></div>
+
+          <!-- Aktif Yardımcı Göstergeleri (Uçan Terlik / Kedi) -->
+          <div class="slap-helpers-stage" id="slap-helpers-stage" aria-hidden="true"></div>
+
+          <button type="button" class="slap-avatar-btn" id="slap-target" aria-label="Fotoğrafa dokun ve stresini at">
+            <span class="slap-ring" aria-hidden="true"></span>
+            <span class="dizzy-stars" id="slap-dizzy" aria-hidden="true">
+              <span>⭐</span><span>✨</span><span>💫</span><span>⭐</span>
+            </span>
+            <img id="slap-photo" src="images/ben.jpg" alt="Benim fotoğrafım" draggable="false" />
+            <span class="slap-blush" id="slap-blush" aria-hidden="true"></span>
+            <span class="slap-hit-flash" id="slap-hit-flash" aria-hidden="true"></span>
+          </button>
+
+          <div class="slap-fx-layer" id="slap-fx-layer" aria-hidden="true"></div>
+        </div>
+
+        <p class="slap-tap-hint" id="slap-tap-hint">Bir araç seç ve fotoğrafa dokun 👋</p>
+
+        <!-- Açılan Silahların Hızlı Seçim Şeridi (Yatay Kaydırılabilir) -->
+        <div class="slap-tools slap-tools-scroll" id="slap-tools" role="group" aria-label="Araç seç"></div>
+      </div>
+
+      <!-- Dükkan & Yükseltme Çekmecesi / Modalı -->
+      <div id="slap-shop-modal" class="modal slap-shop-modal" role="dialog" aria-modal="true" aria-label="Dükkan ve Yükseltmeler" hidden>
+        <div class="modal-backdrop" data-close="slap-shop-modal"></div>
+        <div class="slap-shop-dialog glass-card">
+          <div class="slap-shop-head">
+            <div>
+              <p class="eyebrow shop-eyebrow">Stres Ekonomisi</p>
+              <h3 class="shop-title">🛒 Dükkan & Cephanelik</h3>
+            </div>
+            <div class="slap-shop-head-right">
+              <div class="shop-balance-pill glass-pill">
+                <strong id="shop-money-display">0 ₺</strong>
+                <span id="shop-dps-display">0 ₺/sn</span>
+              </div>
+              <button type="button" class="modal-close shop-close-btn" data-close="slap-shop-modal" aria-label="Dükkanı kapat">×</button>
+            </div>
+          </div>
+
+          <div class="shop-tabs" role="tablist" aria-label="Dükkan kategorileri">
+            <button type="button" class="shop-tab active" role="tab" aria-selected="true" data-shop-tab="upgrades">⚡ Güçlendirme</button>
+            <button type="button" class="shop-tab" role="tab" aria-selected="false" data-shop-tab="helpers">🤖 Yardımcılar</button>
+            <button type="button" class="shop-tab" role="tab" aria-selected="false" data-shop-tab="weapons">🗡️ Silahlar (16)</button>
+          </div>
+
+          <div class="shop-body" id="slap-shop-body"></div>
+
+          <div class="shop-footer">
+            <span class="shop-save-note" id="shop-save-note">💾 İlerlemen otomatik kaydediliyor</span>
+            <button type="button" class="shop-reset-save-btn" id="shop-reset-save-btn" title="İlerlemeyi sıfırla">Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FİNAL PASTA EKRANI -->
+    <section id="cake" class="section container cake-section">
+      <div class="section-header reveal">
+        <p class="eyebrow" id="cake-eyebrow">Büyük Final</p>
+        <h2 class="section-title" id="cake-title">Bir Dilek Tut ve Üfle</h2>
+        <p class="section-subtitle" id="cake-subtitle"></p>
+      </div>
+
+      <div class="cake-stage glass-card reveal">
+        <div class="cake-status" id="cake-status">Mumlara dokunarak veya aşağıdan üfleyerek söndür ✨</div>
+
+        <div class="cake-scene" id="cake-scene" aria-label="Doğum günü pastası">
+          <!-- Mumlar JS tarafından config.js'e göre oluşturulur -->
+          <div class="candles-row" id="candles-row"></div>
+
+          <!-- Çok katmanlı kremalı doğum günü pastası -->
+          <div class="cake-body" aria-hidden="true">
+            <div class="cake-top-layer">
+              <div class="cake-icing"></div>
+              <div class="cake-drips">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="cake-berries">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="cake-mid-layer">
+              <div class="cake-ribbon"></div>
+            </div>
+            <div class="cake-bottom-layer">
+              <div class="cake-garland"></div>
+            </div>
+            <div class="cake-plate"></div>
+          </div>
+        </div>
+
+        <div class="cake-controls">
+          <button type="button" class="btn btn-primary" id="btn-blow-all">Mumları Üfle ✨</button>
+          <button type="button" class="btn btn-ghost" id="btn-mic-blow">Mikrofonla Üfle 🎙️</button>
+          <button type="button" class="btn btn-ghost" id="btn-relight" hidden>Mumları Tekrar Yak</button>
+        </div>
+
+        <p class="mic-hint" id="mic-hint" aria-live="polite"></p>
+
+        <!-- Mumlar Sönünce Açılan Final Doğum Günü Mesajı -->
+        <div class="final-wish" id="final-wish" hidden>
+          <div class="final-wish-hearts" aria-hidden="true">✨ 💖 ✨</div>
+          <h3 id="final-wish-title">İyi ki Doğdun, İyi ki Varsın!</h3>
+          <p id="final-wish-message"></p>
+          <span class="final-wish-sign" id="final-wish-sign"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p id="footer-text">Sevgiyle hazırlandı · 23 Aralık</p>
+    </footer>
+  </main>
+
+  <!-- Alt Navigasyon Çubuğu (Mobil Öncelikli Glass Dock) -->
+  <nav id="bottom-nav" class="bottom-nav glass-pill" aria-label="Bölüm geçişleri" hidden>
+    <a href="#timeline" class="nav-link active" data-section="timeline">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>Anılar</span>
+    </a>
+    <a href="#games" class="nav-link" data-section="games">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10a4 4 0 0 1 3.8 5.2l-.9 2.7a2.5 2.5 0 0 1-4.1 1l-1.9-1.9h-3.8l-1.9 1.9a2.5 2.5 0 0 1-4.1-1l-.9-2.7A4 4 0 0 1 7 9zm1.5 3.5h3M10 11v3m6-2h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Oyunlar</span>
+    </a>
+    <a href="#slap" class="nav-link" data-section="slap" aria-label="Sinir Atma Köşesi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c4.4 0 7-3 7-7.2V9.5a1.5 1.5 0 0 0-3 0V11m0-3.5a1.5 1.5 0 0 0-3 0V11m0-4.5a1.5 1.5 0 0 0-3 0V11m0-3a1.5 1.5 0 0 0-3 0v5.5L5.4 12a1.6 1.6 0 0 0-2.2 2.3l3.6 4A5.5 5.5 0 0 0 11 20h1z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Sinir Atma Köşesi</span>
+    </a>
+    <a href="#cake" class="nav-link" data-section="cake">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c1 1.5 1 2.8 0 3.8-1-1-1-2.3 0-3.8zM12 8v3M5 14h14a1 1 0 0 1 1 1v5H4v-5a1 1 0 0 1 1-1zm-2 6h18M7 14v-2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Pasta</span>
+    </a>
+  </nav>
+
+  <!-- Fotoğraf Büyütme (Lightbox) Modalı -->
+  <div id="lightbox" class="modal" role="dialog" aria-modal="true" aria-label="Fotoğraf galerisi" hidden>
+    <div class="modal-backdrop" data-close="lightbox"></div>
+    <div class="lightbox-dialog glass-card">
+      <button type="button" class="modal-close" data-close="lightbox" aria-label="Kapat">×</button>
+      <div class="lightbox-media">
+        <button type="button" class="lightbox-arrow prev" id="lightbox-prev" aria-label="Önceki fotoğraf">‹</button>
+        <img id="lightbox-img" src="" alt="" />
+        <button type="button" class="lightbox-arrow next" id="lightbox-next" aria-label="Sonraki fotoğraf">›</button>
+      </div>
+      <div class="lightbox-info">
+        <span class="lightbox-date" id="lightbox-date"></span>
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Şans Çarkı Ödül Modalı -->
+  <div id="prize-modal" class="modal" role="dialog" aria-modal="true" aria-label="Kazanılan ödül kuponu" hidden>
+    <div class="modal-backdrop" data-close="prize-modal"></div>
+    <div class="prize-dialog glass-card">
+      <button type="button" class="modal-close" data-close="prize-modal" aria-label="Kapat">×</button>
+      <div class="prize-spark" aria-hidden="true">🎁</div>
+      <p class="eyebrow">Tebrikler! Kupon Kazandın</p>
+      <h3 class="prize-title" id="prize-title"></h3>
+      <p class="prize-desc" id="prize-desc"></p>
+      <div class="coupon-box">
+        <span id="prize-code">KUPON</span>
+        <button type="button" class="btn-copy" id="btn-copy-coupon">Kopyala</button>
+      </div>
+      <button type="button" class="btn btn-primary" data-close="prize-modal">Harika! 💖</button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       YILBAŞI KUTLAMA MODU (ŞİFRE: 2401)
+       ===================================================== -->
+  <main id="newyear-app" class="newyear-app" hidden>
+    <header class="ny-topbar">
+      <button type="button" id="ny-switch-birthday" class="ny-nav-btn glass-pill">
+        🎂 Doğum Günü Moduna Dön
+      </button>
+      <button type="button" id="ny-logout-btn" class="ny-nav-btn ny-logout-btn glass-pill">
+        Çıkış Yap
+      </button>
+    </header>
+
+    <div class="container ny-container">
+      <!-- Karşılama Hero -->
+      <section class="ny-hero glass-card">
+        <div class="ny-ornaments" aria-hidden="true">
+          <span>❄️</span><span>✨</span><span>🎄</span><span>✨</span><span>❄️</span>
+        </div>
+        <p class="ny-eyebrow" id="ny-eyebrow">Yeni Yıl Sürprizi · 2027</p>
+        <h1 class="ny-title" id="ny-title">Mutlu Yıllar! ✨</h1>
+        <p class="ny-subtitle" id="ny-subtitle"></p>
+        <div class="ny-note-box">
+          <p id="ny-romantic-note"></p>
+        </div>
+      </section>
+
+      <!-- Canlı Yılbaşı Geri Sayımı / 2027 Sayacı -->
+      <section class="ny-card glass-card" aria-label="2027 Yılbaşı Geri Sayımı">
+        <p class="ny-eyebrow">Yeni Yıl Sayacı</p>
+        <h2 class="ny-section-title" id="ny-countdown-title">2027'ye Kalan Süre</h2>
+        <div class="ny-countdown-grid" id="ny-countdown-grid">
+          <div class="ny-time-box">
+            <strong id="ny-days">00</strong>
+            <span>Gün</span>
+          </div>
+          <div class="ny-time-box">
+            <strong id="ny-hours">00</strong>
+            <span>Saat</span>
+          </div>
+          <div class="ny-time-box">
+            <strong id="ny-minutes">00</strong>
+            <span>Dakika</span>
+          </div>
+          <div class="ny-time-box">
+            <strong id="ny-seconds">00</strong>
+            <span>Saniye</span>
+          </div>
+        </div>
+        <div class="ny-arrived-box" id="ny-arrived-box" hidden>
+          <h3 id="ny-arrived-title">2027'ye Hoş Geldin! 🎉</h3>
+          <p id="ny-arrived-subtitle"></p>
+        </div>
+      </section>
+
+      <!-- Yeni Yıl Hedeflerimiz / Birlikte Yapacaklarımız (Checkbox + localStorage) -->
+      <section class="ny-card glass-card" aria-label="2027 Birlikte Yapacaklarımız">
+        <div class="ny-goals-head">
+          <div>
+            <p class="ny-eyebrow">Hayallerimiz</p>
+            <h2 class="ny-section-title" id="ny-goals-title">2027 Birlikte Yapacaklarımız</h2>
+          </div>
+          <span class="ny-goals-progress glass-pill" id="ny-goals-progress">0 / 6</span>
+        </div>
+        <p class="ny-section-sub" id="ny-goals-subtitle"></p>
+        <ul class="ny-goals-list" id="ny-goals-list"></ul>
+      </section>
+
+      <!-- Sürpriz 2027 Dilek Kartı -->
+      <section class="ny-card ny-wish-section glass-card" aria-label="Sürpriz 2027 Dilek Kartı">
+        <p class="ny-eyebrow">Özel Sürpriz</p>
+        <h2 class="ny-section-title" id="ny-wish-card-title">2027 Dilek Kartı</h2>
+
+        <div class="ny-wish-card" id="ny-wish-card" role="button" tabindex="0" aria-expanded="false">
+          <div class="ny-wish-front" id="ny-wish-front">
+            <span class="ny-wish-icon" aria-hidden="true">🎁</span>
+            <p id="ny-wish-closed-hint">Sürpriz yeni yıl dileğini açmak için karta dokun 🎁</p>
+            <span class="ny-wish-cta" id="ny-wish-open-label">Kartı Aç ✨</span>
+          </div>
+          <div class="ny-wish-back" id="ny-wish-back" hidden>
+            <span class="ny-wish-icon" aria-hidden="true">🥂</span>
+            <h3 id="ny-wish-title">En Büyük Dileğim Sensin</h3>
+            <p id="ny-wish-message"></p>
+            <span class="ny-wish-sign" id="ny-wish-sign"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="ny-footer">
+        <p>Sevgiyle hazırlandı · Mutlu Yıllar 2027 ❄️✨</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Modüler JavaScript Dosyaları -->
+  <script src="config.js"></script>
+  <!-- edit.js: localStorage kayıtlarını diğer modüllerden önce uygular -->
+  <script src="edit.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/slap.js"></script>
+  <script src="js/cake.js"></script>
+  <script src="js/newyear.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

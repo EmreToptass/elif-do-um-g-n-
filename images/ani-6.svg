@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14112e"/>
+      <stop offset="50%" stop-color="#3c1b42"/>
+      <stop offset="100%" stop-color="#7c2f4f"/>
+    </linearGradient>
+    <radialGradient id="glow6" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#ffe0a6" stop-opacity="0.6"/>
+      <stop offset="55%" stop-color="#ff8da8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff8da8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg6)"/>
+  <circle cx="400" cy="275" r="240" fill="url(#glow6)"/>
+  <!-- Glowing sparkles -->
+  <g fill="#ffe8c2">
+    <path d="M210 140 L215 158 L233 163 L215 168 L210 186 L205 168 L187 163 L205 158 Z" opacity="0.85"/>
+    <path d="M600 130 L604 144 L618 148 L604 152 L600 166 L596 152 L582 148 L596 144 Z" opacity="0.8"/>
+    <path d="M640 315 L643 326 L654 329 L643 332 L640 343 L637 332 L626 329 L637 326 Z" opacity="0.7"/>
+    <path d="M165 340 L168 350 L178 353 L168 356 L165 366 L162 356 L152 353 L162 350 Z" opacity="0.75"/>
+    <circle cx="310" cy="110" r="2.5" opacity="0.7"/><circle cx="495" cy="105" r="2" opacity="0.8"/>
+    <circle cx="275" cy="400" r="2.2" opacity="0.65"/><circle cx="535" cy="405" r="2.5" opacity="0.75"/>
+  </g>
+  <!-- Center glowing rose-gold heart -->
+  <path d="M400 218 C374 162 280 170 292 252 C304 318 400 378 400 378 C400 378 496 318 508 252 C520 170 426 162 400 218 Z" fill="#f79bb3" opacity="0.92"/>
+  <path d="M400 238 C382 198 318 204 326 260 C334 304 400 348 400 348 C400 348 466 304 474 260 C482 204 418 198 400 238 Z" fill="#ffe7c7" opacity="0.32"/>
+  <text x="400" y="470" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#fff0d8" opacity="0.92" letter-spacing="2">İyi ki Doğdun</text>
+  <text x="400" y="562" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#f7e6cf" opacity="0.85" letter-spacing="1.5">Sonsuz Anılar · Fotoğraf 6</text>
+</svg>
